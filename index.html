@@ -20,11 +20,11 @@
 }
 
 html, body {
-  min-height: 100vh;
+  height: 100vh;
   background: var(--bg);
   color: var(--white);
   font-family: 'Press Start 2P', 'Courier New', monospace;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 /* Scanlines */
@@ -44,17 +44,21 @@ body::after {
 }
 
 .container {
-  max-width: 800px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 10px 16px;
   text-align: center;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
 }
 
 /* Header */
 .header {
-  margin: 30px 0 10px;
-  padding: 20px;
-  border: 3px solid var(--yellow);
+  padding: 10px 30px;
+  border: 2px solid var(--yellow);
   background: rgba(255, 215, 0, 0.05);
   position: relative;
 }
@@ -62,25 +66,25 @@ body::after {
 .header::before,
 .header::after {
   content: '🚧';
-  font-size: 20px;
+  font-size: 14px;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
 }
-.header::before { left: 12px; }
-.header::after { right: 12px; }
+.header::before { left: 8px; }
+.header::after { right: 8px; }
 
 .header h1 {
-  font-size: clamp(14px, 4vw, 24px);
+  font-size: clamp(11px, 3vw, 18px);
   color: var(--yellow);
   text-shadow: 2px 2px 0 #8B6900, 0 0 20px rgba(255, 215, 0, 0.3);
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .header .sub {
-  font-size: clamp(8px, 2vw, 11px);
+  font-size: clamp(7px, 1.5vw, 9px);
   color: var(--orange);
-  margin-top: 10px;
+  margin-top: 6px;
   animation: blink 1s step-end infinite;
 }
 
@@ -90,15 +94,15 @@ body::after {
 .marquee-strip {
   overflow: hidden;
   background: var(--yellow);
-  padding: 4px 0;
-  margin: 16px 0;
+  padding: 2px 0;
+  margin: 8px 0;
   white-space: nowrap;
 }
 
 .marquee-strip span {
   display: inline-block;
   animation: scroll-left 12s linear infinite;
-  font-size: 8px;
+  font-size: 7px;
   color: var(--bg);
   letter-spacing: 2px;
 }
@@ -110,10 +114,10 @@ body::after {
 
 /* Video */
 .video-wrap {
-  margin: 20px auto;
-  max-width: 640px;
-  border: 3px solid var(--cyan);
-  box-shadow: 0 0 30px rgba(0, 229, 255, 0.15);
+  margin: 8px auto;
+  max-width: 480px;
+  border: 2px solid var(--cyan);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
   position: relative;
   background: #000;
 }
@@ -126,17 +130,17 @@ body::after {
 
 /* Music controls */
 .music-controls {
-  margin: 16px 0;
+  margin: 8px 0;
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .btn {
   font-family: 'Press Start 2P', monospace;
-  font-size: 10px;
-  padding: 10px 18px;
+  font-size: 8px;
+  padding: 7px 14px;
   border: 2px solid var(--lime);
   background: rgba(196, 214, 0, 0.1);
   color: var(--lime);
@@ -164,30 +168,30 @@ body::after {
 
 /* Menu */
 .menu {
-  margin: 30px 0;
-  padding: 20px;
+  margin: 0;
+  padding: 10px;
   border: 2px solid var(--orange);
   background: rgba(255, 102, 0, 0.05);
 }
 
 .menu h2 {
-  font-size: clamp(10px, 2.5vw, 14px);
+  font-size: clamp(8px, 2vw, 11px);
   color: var(--orange);
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   text-shadow: 1px 1px 0 #993300;
 }
 
 .menu a {
   display: inline-block;
   font-family: 'Press Start 2P', monospace;
-  font-size: clamp(9px, 2vw, 12px);
+  font-size: clamp(8px, 1.8vw, 10px);
   color: var(--cyan);
   text-decoration: none;
-  padding: 10px 16px;
+  padding: 7px 12px;
   border: 2px solid var(--cyan);
   background: rgba(0, 229, 255, 0.05);
   transition: all 0.15s;
-  line-height: 1.6;
+  line-height: 1.4;
 }
 
 .menu a:hover {
@@ -207,17 +211,17 @@ body::after {
 
 /* Footer */
 .footer {
-  margin-top: 30px;
-  padding: 16px;
-  font-size: 8px;
+  margin-top: 0;
+  padding: 6px;
+  font-size: 7px;
   color: var(--gray);
   border-top: 1px solid #222;
 }
 
 /* Pixel divider */
 .pixel-divider {
-  height: 8px;
-  margin: 20px 0;
+  height: 6px;
+  margin: 8px 0;
   background: repeating-linear-gradient(
     90deg,
     var(--yellow) 0px, var(--yellow) 8px,
@@ -268,176 +272,238 @@ body::after {
 
 <script>
 // ================================================================
-// CHIPTUNE MUSIC ENGINE — 90s cheeky game vibes
+// CHIPTUNE ENGINE — cheeky 90s game music (Benny Hill meets Worms)
 // ================================================================
 let audioCtx, musicPlaying = false, musicSchedulerId = null;
-let nextBeat = 0;
-const BPM = 150;
+let nextBeat = 0, loopCount = 0;
+const BPM = 176;
 const BEAT = 60 / BPM;
-const STEP = BEAT / 2; // 16th notes at half-beat
+const S = BEAT / 4; // 16th note
 
-// Note frequencies
+// Note freq lookup
 const N = {
-  C3:131, D3:147, E3:165, F3:175, G3:196, A3:220, B3:247,
-  C4:262, D4:294, E4:330, F4:349, G4:392, A4:440, B4:494,
-  C5:523, D5:587, E5:659, F5:698, G5:784, A5:880, B5:988,
-  C6:1047, R:0
+  C2:65, D2:73, E2:82, F2:87, G2:98, A2:110, Bb2:117, B2:123,
+  C3:131, D3:147, Eb3:156, E3:165, F3:175, G3:196, Ab3:208, A3:220, Bb3:233, B3:247,
+  C4:262, D4:294, Eb4:311, E4:330, F4:349, Gb4:370, G4:392, Ab4:415, A4:440, Bb4:466, B4:494,
+  C5:523, D5:587, Eb5:622, E5:659, F5:698, Gb5:740, G5:784, Ab5:831, A5:880, Bb5:932, B5:988,
+  C6:1047, D6:1175, E6:1319, R:0
 };
 
-// Melody — cheeky, bouncy, Micro Machines / Theme Park vibes
-// 32-step pattern
-const melody = [
-  N.E5, N.E5, N.R, N.G5,   N.A5, N.R, N.G5, N.R,
-  N.E5, N.R, N.C5, N.D5,   N.E5, N.R, N.R, N.C5,
-  N.D5, N.D5, N.R, N.F5,   N.G5, N.R, N.A5, N.R,
-  N.G5, N.R, N.E5, N.D5,   N.C5, N.R, N.R, N.R
+// Part A — cheeky ascending runs and big interval jumps (Yakety Sax energy)
+const melA = [
+  N.C5, N.D5, N.E5, N.G5,   N.A5, N.R, N.G5, N.E5,
+  N.F5, N.R, N.D5, N.R,     N.E5, N.C5, N.R, N.R,
+  N.D5, N.E5, N.F5, N.A5,   N.G5, N.R, N.E5, N.C5,
+  N.D5, N.R, N.B4, N.R,     N.C5, N.R, N.E5, N.G5,
+
+  N.A5, N.G5, N.E5, N.C6,   N.B5, N.R, N.G5, N.R,
+  N.A5, N.F5, N.D5, N.R,    N.E5, N.R, N.G5, N.R,
+  N.C6, N.B5, N.A5, N.G5,   N.E5, N.D5, N.C5, N.D5,
+  N.E5, N.R, N.R, N.G5,     N.C6, N.R, N.R, N.R
 ];
 
-// Counter-melody — playful descant
-const melody2 = [
-  N.R, N.R, N.C6, N.R,     N.R, N.B5, N.R, N.R,
-  N.R, N.G5, N.R, N.R,     N.R, N.A5, N.G5, N.R,
-  N.R, N.R, N.A5, N.R,     N.R, N.B5, N.R, N.R,
-  N.R, N.C6, N.R, N.R,     N.R, N.G5, N.E5, N.R
+// Part B — slinky chromatic, comedy "sneaking around" vibe
+const melB = [
+  N.E5, N.R, N.Eb5, N.R,    N.D5, N.R, N.Eb5, N.E5,
+  N.G5, N.R, N.R, N.E5,     N.Eb5, N.D5, N.R, N.R,
+  N.C5, N.R, N.D5, N.Eb5,   N.E5, N.R, N.G5, N.Bb5,
+  N.A5, N.R, N.G5, N.R,     N.E5, N.R, N.R, N.R,
+
+  N.C6, N.R, N.B5, N.R,     N.Bb5, N.R, N.A5, N.Bb5,
+  N.C6, N.R, N.R, N.A5,     N.G5, N.R, N.E5, N.R,
+  N.D5, N.E5, N.G5, N.A5,   N.C6, N.D6, N.E6, N.R,
+  N.C6, N.R, N.G5, N.R,     N.C5, N.R, N.R, N.R
 ];
 
-// Bass — bouncy arpeggiated
-const bass = [
-  [N.C3, 0], [N.G3, 2], [N.C3, 4], [N.E3, 6],
-  [N.G3, 8], [N.C3, 10], [N.E3, 12], [N.G3, 14],
-  [N.F3, 16], [N.A3, 18], [N.F3, 20], [N.C3, 22],
-  [N.G3, 24], [N.B3, 26], [N.G3, 28], [N.D3, 30]
+// Cheeky counter-melody — little chirpy responses
+const ctrA = [
+  N.R, N.R, N.R, N.R,       N.R, N.C6, N.R, N.R,
+  N.R, N.A5, N.R, N.G5,     N.R, N.R, N.E5, N.G5,
+  N.R, N.R, N.R, N.R,       N.R, N.B5, N.R, N.R,
+  N.R, N.G5, N.R, N.R,      N.R, N.R, N.R, N.R,
+
+  N.R, N.R, N.R, N.R,       N.R, N.D6, N.R, N.C6,
+  N.R, N.R, N.R, N.A5,      N.R, N.G5, N.R, N.R,
+  N.R, N.R, N.R, N.R,       N.R, N.R, N.R, N.R,
+  N.R, N.G5, N.A5, N.R,     N.R, N.E6, N.R, N.R
 ];
 
-// Arp — cheeky little riff
-const arp = [
-  [N.C5, 0], [N.E5, 1], [N.G5, 2], [N.E5, 3],
-  [N.C5, 8], [N.E5, 9], [N.G5, 10], [N.E5, 11],
-  [N.F4, 16], [N.A4, 17], [N.C5, 18], [N.A4, 19],
-  [N.G4, 24], [N.B4, 25], [N.D5, 26], [N.B4, 27]
+// Bouncy bass — octave jumps for that Worms waddle
+const bassA = [
+  [N.C3,0],[N.C2,2],[N.C3,4],[N.C2,6],   [N.F3,8],[N.F2,10],[N.F3,12],[N.F2,14],
+  [N.G3,16],[N.G2,18],[N.G3,20],[N.G2,22],[N.C3,24],[N.E3,26],[N.G3,28],[N.C3,30],
+  [N.A2,32],[N.A3,34],[N.A2,36],[N.A3,38],[N.F3,40],[N.F2,42],[N.F3,44],[N.F2,46],
+  [N.G3,48],[N.G2,50],[N.E3,52],[N.G3,54],[N.C3,56],[N.R,58],[N.G2,60],[N.C3,62]
+];
+
+const bassB = [
+  [N.C3,0],[N.Eb3,2],[N.G3,4],[N.Eb3,6], [N.C3,8],[N.Eb3,10],[N.G3,12],[N.C3,14],
+  [N.Ab2,16],[N.Ab3,18],[N.Ab2,20],[N.Ab3,22],[N.Bb2,24],[N.Bb3,26],[N.Bb2,28],[N.Bb3,30],
+  [N.C3,32],[N.E3,34],[N.G3,36],[N.E3,38],[N.F3,40],[N.A3,42],[N.F3,44],[N.A3,46],
+  [N.G3,48],[N.G2,50],[N.G3,52],[N.G2,54],[N.C3,56],[N.R,58],[N.G2,60],[N.C3,62]
 ];
 
 let noiseBuffer;
 
 function initAudio() {
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  // White noise buffer for percussion
-  const len = audioCtx.sampleRate * 0.1 | 0;
+  const len = audioCtx.sampleRate * 0.12 | 0;
   noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
   const d = noiseBuffer.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
 }
 
-function playTone(freq, start, dur, type, vol, detune) {
+function tone(freq, start, dur, type, vol, detune) {
   if (!audioCtx || freq === 0) return;
   const o = audioCtx.createOscillator();
   const g = audioCtx.createGain();
   o.type = type || 'square';
   o.frequency.value = freq;
   if (detune) o.detune.value = detune;
-  g.gain.setValueAtTime(vol || 0.08, start);
-  g.gain.setValueAtTime(vol || 0.08, start + dur * 0.7);
+  g.gain.setValueAtTime(vol, start);
+  g.gain.setValueAtTime(vol * 0.8, start + dur * 0.6);
   g.gain.exponentialRampToValueAtTime(0.001, start + dur);
   o.connect(g); g.connect(audioCtx.destination);
   o.start(start); o.stop(start + dur + 0.01);
 }
 
-function playKick(start) {
+// Slide tone — pitch bends down for comedy effect
+function slideDown(freq, start, dur, vol) {
+  if (!audioCtx || freq === 0) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(freq, start);
+  o.frequency.exponentialRampToValueAtTime(freq * 0.5, start + dur);
+  g.gain.setValueAtTime(vol, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(start); o.stop(start + dur + 0.01);
+}
+
+function kick(start) {
   if (!audioCtx) return;
   const o = audioCtx.createOscillator();
   const g = audioCtx.createGain();
   o.type = 'sine';
-  o.frequency.setValueAtTime(150, start);
-  o.frequency.exponentialRampToValueAtTime(40, start + 0.12);
-  g.gain.setValueAtTime(0.25, start);
-  g.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
+  o.frequency.setValueAtTime(180, start);
+  o.frequency.exponentialRampToValueAtTime(35, start + 0.1);
+  g.gain.setValueAtTime(0.3, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
   o.connect(g); g.connect(audioCtx.destination);
-  o.start(start); o.stop(start + 0.16);
+  o.start(start); o.stop(start + 0.13);
 }
 
-function playSnare(start) {
+function snare(start) {
   if (!audioCtx) return;
-  // Noise burst
   const src = audioCtx.createBufferSource();
   src.buffer = noiseBuffer;
   const g = audioCtx.createGain();
-  g.gain.setValueAtTime(0.12, start);
-  g.gain.exponentialRampToValueAtTime(0.001, start + 0.08);
+  g.gain.setValueAtTime(0.14, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
   const f = audioCtx.createBiquadFilter();
-  f.type = 'bandpass'; f.frequency.value = 4000; f.Q.value = 0.5;
+  f.type = 'bandpass'; f.frequency.value = 5000; f.Q.value = 0.8;
   src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-  src.start(start); src.stop(start + 0.1);
-  // Tonal snap
+  src.start(start); src.stop(start + 0.09);
+  // Tonal pop
   const o = audioCtx.createOscillator();
   const g2 = audioCtx.createGain();
   o.type = 'triangle';
-  o.frequency.setValueAtTime(200, start);
-  o.frequency.exponentialRampToValueAtTime(80, start + 0.05);
-  g2.gain.setValueAtTime(0.1, start);
-  g2.gain.exponentialRampToValueAtTime(0.001, start + 0.06);
+  o.frequency.setValueAtTime(250, start);
+  o.frequency.exponentialRampToValueAtTime(100, start + 0.04);
+  g2.gain.setValueAtTime(0.12, start);
+  g2.gain.exponentialRampToValueAtTime(0.001, start + 0.05);
   o.connect(g2); g2.connect(audioCtx.destination);
-  o.start(start); o.stop(start + 0.07);
+  o.start(start); o.stop(start + 0.06);
 }
 
-function playHat(start, open) {
+function hat(start, open) {
   if (!audioCtx) return;
   const src = audioCtx.createBufferSource();
   src.buffer = noiseBuffer;
   const g = audioCtx.createGain();
-  const dur = open ? 0.12 : 0.04;
-  g.gain.setValueAtTime(open ? 0.06 : 0.04, start);
+  const dur = open ? 0.1 : 0.03;
+  g.gain.setValueAtTime(open ? 0.06 : 0.035, start);
   g.gain.exponentialRampToValueAtTime(0.001, start + dur);
   const f = audioCtx.createBiquadFilter();
-  f.type = 'highpass'; f.frequency.value = open ? 7000 : 9000;
+  f.type = 'highpass'; f.frequency.value = open ? 7500 : 10000;
   src.connect(f); f.connect(g); g.connect(audioCtx.destination);
   src.start(start); src.stop(start + dur + 0.02);
 }
 
+// Comedy honk — short toot for end of phrases
+function honk(start) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(220, start);
+  o.frequency.setValueAtTime(185, start + 0.06);
+  g.gain.setValueAtTime(0.08, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(start); o.stop(start + 0.13);
+}
+
 function scheduleLoop(t) {
-  const S = STEP;
+  const useB = (loopCount % 4 >= 2); // alternate A/B every 2 loops
+  const mel = useB ? melB : melA;
+  const bas = useB ? bassB : bassA;
+  const ctr = ctrA; // counter melody plays on both
 
-  // Lead melody — square wave, cheeky
-  for (let i = 0; i < 32; i++) {
-    if (melody[i]) playTone(melody[i], t + i * S, S * 0.85, 'square', 0.07);
+  // Lead — bright square, the main tune
+  for (let i = 0; i < 64; i++) {
+    if (mel[i]) tone(mel[i], t + i * S, S * 0.8, 'square', 0.07);
   }
 
-  // Counter melody — quieter, slightly detuned for width
-  for (let i = 0; i < 32; i++) {
-    if (melody2[i]) playTone(melody2[i], t + i * S, S * 0.6, 'square', 0.03, 8);
+  // Counter chirps — quieter, detuned, playful
+  for (let i = 0; i < 64; i++) {
+    if (ctr[i]) tone(ctr[i], t + i * S, S * 0.5, 'square', 0.035, 10);
   }
 
-  // Bass — triangle, fat
-  for (const [freq, beat] of bass) {
-    playTone(freq, t + beat * S, S * 1.8, 'triangle', 0.12);
+  // Bass — fat triangle with octave bounce
+  for (const [freq, beat] of bas) {
+    if (freq) tone(freq, t + beat * S, S * 1.6, 'triangle', 0.13);
   }
 
-  // Arp — quick plinky notes
-  for (const [freq, beat] of arp) {
-    playTone(freq, t + beat * S, S * 0.3, 'square', 0.04, -5);
+  // Drums — driving but bouncy
+  // Kick on 1, and-of-2, 3, and-of-4 (boom-ba-boom-ba)
+  const kicks = [0, 6, 8, 14, 16, 22, 24, 30, 32, 38, 40, 46, 48, 54, 56, 62];
+  for (const b of kicks) kick(t + b * S);
+
+  // Snare on 2 and 4 (offbeat snare for comedy timing)
+  const snares = [4, 12, 20, 28, 36, 44, 52, 60];
+  for (const b of snares) snare(t + b * S);
+
+  // Hi-hats — every 16th with open hats for swing
+  for (let i = 0; i < 64; i += 2) {
+    hat(t + i * S, i % 8 === 6);
+  }
+  // Offbeat closed hats for shuffle feel
+  for (let i = 3; i < 64; i += 8) {
+    hat(t + i * S, false);
   }
 
-  // Drums — boom-tss-boom-tss with fills
-  // Kick: beats 0, 4, 8, 10, 16, 20, 24, 28
-  const kicks = [0, 4, 8, 10, 16, 20, 24, 28];
-  for (const b of kicks) playKick(t + b * S);
-
-  // Snare: beats 4, 12, 20, 28
-  const snares = [4, 12, 20, 28];
-  for (const b of snares) playSnare(t + b * S);
-
-  // Hi-hats: every other step
-  for (let i = 0; i < 32; i += 2) {
-    playHat(t + i * S, i % 8 === 6);
+  // Comedy slide at end of part B
+  if (useB) {
+    slideDown(N.C6, t + 56 * S, S * 6, 0.05);
   }
+
+  // Honk at loop transition every 4th loop
+  if (loopCount % 4 === 3) {
+    honk(t + 60 * S);
+  }
+
+  loopCount++;
 }
 
 function musicScheduler() {
   if (!musicPlaying) return;
   while (nextBeat < audioCtx.currentTime + 1.5) {
     scheduleLoop(nextBeat);
-    nextBeat += 32 * STEP;
+    nextBeat += 64 * S;
   }
-  musicSchedulerId = setTimeout(musicScheduler, 300);
+  musicSchedulerId = setTimeout(musicScheduler, 250);
 }
 
 // ================================================================
