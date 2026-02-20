@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avb.bz — under construction</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a1a;
+  --lime: #c4d600;
+  --orange: #ff6600;
+  --cyan: #00e5ff;
+  --yellow: #ffd700;
+  --white: #eee;
+  --gray: #555;
+}
+
+html, body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  overflow-x: hidden;
+}
+
+/* Scanlines */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.15) 2px,
+    rgba(0,0,0,0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Header */
+.header {
+  margin: 30px 0 10px;
+  padding: 20px;
+  border: 3px solid var(--yellow);
+  background: rgba(255, 215, 0, 0.05);
+  position: relative;
+}
+
+.header::before,
+.header::after {
+  content: '🚧';
+  font-size: 20px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.header::before { left: 12px; }
+.header::after { right: 12px; }
+
+.header h1 {
+  font-size: clamp(14px, 4vw, 24px);
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 #8B6900, 0 0 20px rgba(255, 215, 0, 0.3);
+  line-height: 1.6;
+}
+
+.header .sub {
+  font-size: clamp(8px, 2vw, 11px);
+  color: var(--orange);
+  margin-top: 10px;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Marquee strip */
+.marquee-strip {
+  overflow: hidden;
+  background: var(--yellow);
+  padding: 4px 0;
+  margin: 16px 0;
+  white-space: nowrap;
+}
+
+.marquee-strip span {
+  display: inline-block;
+  animation: scroll-left 12s linear infinite;
+  font-size: 8px;
+  color: var(--bg);
+  letter-spacing: 2px;
+}
+
+@keyframes scroll-left {
+  0% { transform: translateX(100vw); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Video */
+.video-wrap {
+  margin: 20px auto;
+  max-width: 640px;
+  border: 3px solid var(--cyan);
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.15);
+  position: relative;
+  background: #000;
+}
+
+.video-wrap video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Music controls */
+.music-controls {
+  margin: 16px 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 10px 18px;
+  border: 2px solid var(--lime);
+  background: rgba(196, 214, 0, 0.1);
+  color: var(--lime);
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  background: var(--lime);
+  color: var(--bg);
+}
+
+.btn.active {
+  background: var(--lime);
+  color: var(--bg);
+}
+
+.btn.muted {
+  border-color: var(--gray);
+  color: var(--gray);
+  background: transparent;
+}
+
+/* Menu */
+.menu {
+  margin: 30px 0;
+  padding: 20px;
+  border: 2px solid var(--orange);
+  background: rgba(255, 102, 0, 0.05);
+}
+
+.menu h2 {
+  font-size: clamp(10px, 2.5vw, 14px);
+  color: var(--orange);
+  margin-bottom: 16px;
+  text-shadow: 1px 1px 0 #993300;
+}
+
+.menu a {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(9px, 2vw, 12px);
+  color: var(--cyan);
+  text-decoration: none;
+  padding: 10px 16px;
+  border: 2px solid var(--cyan);
+  background: rgba(0, 229, 255, 0.05);
+  transition: all 0.15s;
+  line-height: 1.6;
+}
+
+.menu a:hover {
+  background: var(--cyan);
+  color: var(--bg);
+}
+
+.menu a .arrow {
+  display: inline-block;
+  animation: bounce-right 0.8s ease-in-out infinite;
+}
+
+@keyframes bounce-right {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+/* Footer */
+.footer {
+  margin-top: 30px;
+  padding: 16px;
+  font-size: 8px;
+  color: var(--gray);
+  border-top: 1px solid #222;
+}
+
+/* Pixel divider */
+.pixel-divider {
+  height: 8px;
+  margin: 20px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--yellow) 0px, var(--yellow) 8px,
+    transparent 8px, transparent 16px,
+    var(--orange) 16px, var(--orange) 24px,
+    transparent 24px, transparent 32px
+  );
+  image-rendering: pixelated;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>avb.bz<br>under construction</h1>
+    <div class="sub">/// COMING SOON ///</div>
+  </div>
+
+  <div class="marquee-strip">
+    <span>/// UNDER CONSTRUCTION /// PARDON OUR PIXEL DUST /// SOMETHING IS BEING BUILT HERE /// PLEASE STAND BY ///&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+  </div>
+
+  <div class="video-wrap">
+    <video id="vid" src="video.mp4" loop playsinline muted></video>
+  </div>
+
+  <div class="music-controls">
+    <button class="btn" id="playBtn" onclick="togglePlay()">&#9654; Play</button>
+    <button class="btn" id="musicBtn" onclick="toggleMusic()">&#9835; Music: OFF</button>
+  </div>
+
+  <div class="pixel-divider"></div>
+
+  <div class="menu">
+    <h2>some of our earlier work</h2>
+    <a href="https://space-invaders-ab.netlify.app/pfh-invaders.html" target="_blank" rel="noopener">
+      PFH Invaders <span class="arrow">&#9654;</span>
+    </a>
+  </div>
+
+  <div class="footer">
+    &copy; 2026 avb.bz &mdash; best viewed at 800&times;600
+  </div>
+
+</div>
+
+<script>
+// ================================================================
+// CHIPTUNE MUSIC ENGINE — 90s cheeky game vibes
+// ================================================================
+let audioCtx, musicPlaying = false, musicSchedulerId = null;
+let nextBeat = 0;
+const BPM = 150;
+const BEAT = 60 / BPM;
+const STEP = BEAT / 2; // 16th notes at half-beat
+
+// Note frequencies
+const N = {
+  C3:131, D3:147, E3:165, F3:175, G3:196, A3:220, B3:247,
+  C4:262, D4:294, E4:330, F4:349, G4:392, A4:440, B4:494,
+  C5:523, D5:587, E5:659, F5:698, G5:784, A5:880, B5:988,
+  C6:1047, R:0
+};
+
+// Melody — cheeky, bouncy, Micro Machines / Theme Park vibes
+// 32-step pattern
+const melody = [
+  N.E5, N.E5, N.R, N.G5,   N.A5, N.R, N.G5, N.R,
+  N.E5, N.R, N.C5, N.D5,   N.E5, N.R, N.R, N.C5,
+  N.D5, N.D5, N.R, N.F5,   N.G5, N.R, N.A5, N.R,
+  N.G5, N.R, N.E5, N.D5,   N.C5, N.R, N.R, N.R
+];
+
+// Counter-melody — playful descant
+const melody2 = [
+  N.R, N.R, N.C6, N.R,     N.R, N.B5, N.R, N.R,
+  N.R, N.G5, N.R, N.R,     N.R, N.A5, N.G5, N.R,
+  N.R, N.R, N.A5, N.R,     N.R, N.B5, N.R, N.R,
+  N.R, N.C6, N.R, N.R,     N.R, N.G5, N.E5, N.R
+];
+
+// Bass — bouncy arpeggiated
+const bass = [
+  [N.C3, 0], [N.G3, 2], [N.C3, 4], [N.E3, 6],
+  [N.G3, 8], [N.C3, 10], [N.E3, 12], [N.G3, 14],
+  [N.F3, 16], [N.A3, 18], [N.F3, 20], [N.C3, 22],
+  [N.G3, 24], [N.B3, 26], [N.G3, 28], [N.D3, 30]
+];
+
+// Arp — cheeky little riff
+const arp = [
+  [N.C5, 0], [N.E5, 1], [N.G5, 2], [N.E5, 3],
+  [N.C5, 8], [N.E5, 9], [N.G5, 10], [N.E5, 11],
+  [N.F4, 16], [N.A4, 17], [N.C5, 18], [N.A4, 19],
+  [N.G4, 24], [N.B4, 25], [N.D5, 26], [N.B4, 27]
+];
+
+let noiseBuffer;
+
+function initAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  // White noise buffer for percussion
+  const len = audioCtx.sampleRate * 0.1 | 0;
+  noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const d = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+}
+
+function playTone(freq, start, dur, type, vol, detune) {
+  if (!audioCtx || freq === 0) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type || 'square';
+  o.frequency.value = freq;
+  if (detune) o.detune.value = detune;
+  g.gain.setValueAtTime(vol || 0.08, start);
+  g.gain.setValueAtTime(vol || 0.08, start + dur * 0.7);
+  g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(start); o.stop(start + dur + 0.01);
+}
+
+function playKick(start) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(150, start);
+  o.frequency.exponentialRampToValueAtTime(40, start + 0.12);
+  g.gain.setValueAtTime(0.25, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(start); o.stop(start + 0.16);
+}
+
+function playSnare(start) {
+  if (!audioCtx) return;
+  // Noise burst
+  const src = audioCtx.createBufferSource();
+  src.buffer = noiseBuffer;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.12, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + 0.08);
+  const f = audioCtx.createBiquadFilter();
+  f.type = 'bandpass'; f.frequency.value = 4000; f.Q.value = 0.5;
+  src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+  src.start(start); src.stop(start + 0.1);
+  // Tonal snap
+  const o = audioCtx.createOscillator();
+  const g2 = audioCtx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(200, start);
+  o.frequency.exponentialRampToValueAtTime(80, start + 0.05);
+  g2.gain.setValueAtTime(0.1, start);
+  g2.gain.exponentialRampToValueAtTime(0.001, start + 0.06);
+  o.connect(g2); g2.connect(audioCtx.destination);
+  o.start(start); o.stop(start + 0.07);
+}
+
+function playHat(start, open) {
+  if (!audioCtx) return;
+  const src = audioCtx.createBufferSource();
+  src.buffer = noiseBuffer;
+  const g = audioCtx.createGain();
+  const dur = open ? 0.12 : 0.04;
+  g.gain.setValueAtTime(open ? 0.06 : 0.04, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  const f = audioCtx.createBiquadFilter();
+  f.type = 'highpass'; f.frequency.value = open ? 7000 : 9000;
+  src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+  src.start(start); src.stop(start + dur + 0.02);
+}
+
+function scheduleLoop(t) {
+  const S = STEP;
+
+  // Lead melody — square wave, cheeky
+  for (let i = 0; i < 32; i++) {
+    if (melody[i]) playTone(melody[i], t + i * S, S * 0.85, 'square', 0.07);
+  }
+
+  // Counter melody — quieter, slightly detuned for width
+  for (let i = 0; i < 32; i++) {
+    if (melody2[i]) playTone(melody2[i], t + i * S, S * 0.6, 'square', 0.03, 8);
+  }
+
+  // Bass — triangle, fat
+  for (const [freq, beat] of bass) {
+    playTone(freq, t + beat * S, S * 1.8, 'triangle', 0.12);
+  }
+
+  // Arp — quick plinky notes
+  for (const [freq, beat] of arp) {
+    playTone(freq, t + beat * S, S * 0.3, 'square', 0.04, -5);
+  }
+
+  // Drums — boom-tss-boom-tss with fills
+  // Kick: beats 0, 4, 8, 10, 16, 20, 24, 28
+  const kicks = [0, 4, 8, 10, 16, 20, 24, 28];
+  for (const b of kicks) playKick(t + b * S);
+
+  // Snare: beats 4, 12, 20, 28
+  const snares = [4, 12, 20, 28];
+  for (const b of snares) playSnare(t + b * S);
+
+  // Hi-hats: every other step
+  for (let i = 0; i < 32; i += 2) {
+    playHat(t + i * S, i % 8 === 6);
+  }
+}
+
+function musicScheduler() {
+  if (!musicPlaying) return;
+  while (nextBeat < audioCtx.currentTime + 1.5) {
+    scheduleLoop(nextBeat);
+    nextBeat += 32 * STEP;
+  }
+  musicSchedulerId = setTimeout(musicScheduler, 300);
+}
+
+// ================================================================
+// CONTROLS
+// ================================================================
+const vid = document.getElementById('vid');
+const playBtn = document.getElementById('playBtn');
+const musicBtn = document.getElementById('musicBtn');
+let isPlaying = false;
+
+function togglePlay() {
+  if (isPlaying) {
+    vid.pause();
+    playBtn.innerHTML = '&#9654; Play';
+    playBtn.classList.remove('active');
+  } else {
+    vid.play();
+    playBtn.innerHTML = '&#9646;&#9646; Pause';
+    playBtn.classList.add('active');
+  }
+  isPlaying = !isPlaying;
+}
+
+function toggleMusic() {
+  if (!audioCtx) initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  if (musicPlaying) {
+    musicPlaying = false;
+    if (musicSchedulerId) clearTimeout(musicSchedulerId);
+    musicBtn.innerHTML = '&#9835; Music: OFF';
+    musicBtn.classList.remove('active');
+    musicBtn.classList.add('muted');
+  } else {
+    musicPlaying = true;
+    nextBeat = audioCtx.currentTime + 0.05;
+    musicScheduler();
+    musicBtn.innerHTML = '&#9835; Music: ON';
+    musicBtn.classList.add('active');
+    musicBtn.classList.remove('muted');
+  }
+}
+
+vid.addEventListener('ended', () => {
+  // Loop is set but just in case
+  isPlaying = false;
+  playBtn.innerHTML = '&#9654; Play';
+  playBtn.classList.remove('active');
+});
+</script>
+
+</body>
+</html>
