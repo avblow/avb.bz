@@ -272,75 +272,87 @@ body::after {
 
 <script>
 // ================================================================
-// CHIPTUNE ENGINE — cheeky 90s game music (Benny Hill meets Worms)
+// CHIPTUNE ENGINE — 90s platformer / menu screen vibes
 // ================================================================
 let audioCtx, musicPlaying = false, musicSchedulerId = null;
 let nextBeat = 0, loopCount = 0;
-const BPM = 176;
+const BPM = 132;
 const BEAT = 60 / BPM;
 const S = BEAT / 4; // 16th note
 
-// Note freq lookup
+// Notes
 const N = {
   C2:65, D2:73, E2:82, F2:87, G2:98, A2:110, Bb2:117, B2:123,
-  C3:131, D3:147, Eb3:156, E3:165, F3:175, G3:196, Ab3:208, A3:220, Bb3:233, B3:247,
-  C4:262, D4:294, Eb4:311, E4:330, F4:349, Gb4:370, G4:392, Ab4:415, A4:440, Bb4:466, B4:494,
-  C5:523, D5:587, Eb5:622, E5:659, F5:698, Gb5:740, G5:784, Ab5:831, A5:880, Bb5:932, B5:988,
-  C6:1047, D6:1175, E6:1319, R:0
+  C3:131, D3:147, Eb3:156, E3:165, F3:175, Fs3:185, G3:196, A3:220, Bb3:233, B3:247,
+  C4:262, D4:294, Eb4:311, E4:330, F4:349, Fs4:370, G4:392, A4:440, Bb4:466, B4:494,
+  C5:523, D5:587, Eb5:622, E5:659, F5:698, Fs5:740, G5:784, A5:880, Bb5:932, B5:988,
+  C6:1047, R:0
 };
 
-// Part A — cheeky ascending runs and big interval jumps (Yakety Sax energy)
+// Part A — bright, catchy, Sonic menu / Mega Man select screen feel
+// Laid back groove with a hooky melody. 32 steps = 2 bars.
 const melA = [
-  N.C5, N.D5, N.E5, N.G5,   N.A5, N.R, N.G5, N.E5,
-  N.F5, N.R, N.D5, N.R,     N.E5, N.C5, N.R, N.R,
-  N.D5, N.E5, N.F5, N.A5,   N.G5, N.R, N.E5, N.C5,
-  N.D5, N.R, N.B4, N.R,     N.C5, N.R, N.E5, N.G5,
-
-  N.A5, N.G5, N.E5, N.C6,   N.B5, N.R, N.G5, N.R,
-  N.A5, N.F5, N.D5, N.R,    N.E5, N.R, N.G5, N.R,
-  N.C6, N.B5, N.A5, N.G5,   N.E5, N.D5, N.C5, N.D5,
-  N.E5, N.R, N.R, N.G5,     N.C6, N.R, N.R, N.R
+  N.E5, N.R, N.G5, N.R,     N.A5, N.R, N.G5, N.R,
+  N.E5, N.R, N.D5, N.R,     N.C5, N.R, N.R, N.R,
+  N.D5, N.R, N.E5, N.R,     N.G5, N.R, N.A5, N.G5,
+  N.E5, N.R, N.D5, N.R,     N.C5, N.R, N.R, N.R
 ];
 
-// Part B — slinky chromatic, comedy "sneaking around" vibe
+// Part A2 — variation with a cheeky turnaround
+const melA2 = [
+  N.E5, N.R, N.G5, N.R,     N.A5, N.R, N.G5, N.R,
+  N.E5, N.R, N.D5, N.R,     N.C5, N.R, N.E5, N.R,
+  N.G5, N.R, N.A5, N.R,     N.B5, N.R, N.A5, N.G5,
+  N.A5, N.R, N.G5, N.R,     N.E5, N.R, N.R, N.R
+];
+
+// Part B — drops into minor, slightly mischievous, then resolves back
 const melB = [
-  N.E5, N.R, N.Eb5, N.R,    N.D5, N.R, N.Eb5, N.E5,
-  N.G5, N.R, N.R, N.E5,     N.Eb5, N.D5, N.R, N.R,
-  N.C5, N.R, N.D5, N.Eb5,   N.E5, N.R, N.G5, N.Bb5,
-  N.A5, N.R, N.G5, N.R,     N.E5, N.R, N.R, N.R,
-
-  N.C6, N.R, N.B5, N.R,     N.Bb5, N.R, N.A5, N.Bb5,
-  N.C6, N.R, N.R, N.A5,     N.G5, N.R, N.E5, N.R,
-  N.D5, N.E5, N.G5, N.A5,   N.C6, N.D6, N.E6, N.R,
-  N.C6, N.R, N.G5, N.R,     N.C5, N.R, N.R, N.R
+  N.Eb5, N.R, N.G5, N.R,    N.Bb5, N.R, N.G5, N.R,
+  N.Eb5, N.R, N.D5, N.R,    N.C5, N.R, N.R, N.R,
+  N.D5, N.R, N.F5, N.R,     N.G5, N.R, N.A5, N.R,
+  N.B4, N.R, N.C5, N.D5,    N.E5, N.R, N.R, N.R
 ];
 
-// Cheeky counter-melody — little chirpy responses
+// Counter — little echo/response plinks
 const ctrA = [
-  N.R, N.R, N.R, N.R,       N.R, N.C6, N.R, N.R,
-  N.R, N.A5, N.R, N.G5,     N.R, N.R, N.E5, N.G5,
-  N.R, N.R, N.R, N.R,       N.R, N.B5, N.R, N.R,
-  N.R, N.G5, N.R, N.R,      N.R, N.R, N.R, N.R,
-
-  N.R, N.R, N.R, N.R,       N.R, N.D6, N.R, N.C6,
-  N.R, N.R, N.R, N.A5,      N.R, N.G5, N.R, N.R,
+  N.R, N.R, N.R, N.R,       N.R, N.R, N.R, N.C6,
+  N.R, N.R, N.R, N.R,       N.R, N.G5, N.R, N.R,
   N.R, N.R, N.R, N.R,       N.R, N.R, N.R, N.R,
-  N.R, N.G5, N.A5, N.R,     N.R, N.E6, N.R, N.R
+  N.R, N.R, N.R, N.G5,      N.R, N.E5, N.R, N.R
 ];
 
-// Bouncy bass — octave jumps for that Worms waddle
+const ctrB = [
+  N.R, N.R, N.R, N.R,       N.R, N.R, N.R, N.Bb5,
+  N.R, N.R, N.R, N.R,       N.R, N.G5, N.R, N.R,
+  N.R, N.R, N.R, N.R,       N.R, N.R, N.R, N.R,
+  N.R, N.R, N.R, N.R,       N.R, N.G5, N.R, N.R
+];
+
+// Arp — bubbly arpeggios filling space (Mega Man energy)
+const arpA = [
+  [N.C4,0],[N.E4,1],[N.G4,2],[N.E4,3],
+  [N.C4,8],[N.E4,9],[N.G4,10],[N.E4,11],
+  [N.F4,16],[N.A4,17],[N.C5,18],[N.A4,19],
+  [N.G4,24],[N.B4,25],[N.D5,26],[N.B4,27]
+];
+
+const arpB = [
+  [N.Eb4,0],[N.G4,1],[N.Bb4,2],[N.G4,3],
+  [N.Eb4,8],[N.G4,9],[N.Bb4,10],[N.G4,11],
+  [N.F4,16],[N.A4,17],[N.C5,18],[N.A4,19],
+  [N.G4,24],[N.B4,25],[N.D5,26],[N.B4,27]
+];
+
+// Bass — steady 8th-note groove, root-fifth bounce
 const bassA = [
-  [N.C3,0],[N.C2,2],[N.C3,4],[N.C2,6],   [N.F3,8],[N.F2,10],[N.F3,12],[N.F2,14],
-  [N.G3,16],[N.G2,18],[N.G3,20],[N.G2,22],[N.C3,24],[N.E3,26],[N.G3,28],[N.C3,30],
-  [N.A2,32],[N.A3,34],[N.A2,36],[N.A3,38],[N.F3,40],[N.F2,42],[N.F3,44],[N.F2,46],
-  [N.G3,48],[N.G2,50],[N.E3,52],[N.G3,54],[N.C3,56],[N.R,58],[N.G2,60],[N.C3,62]
+  [N.C3,0],[N.R,2],[N.G3,4],[N.R,6],    [N.C3,8],[N.R,10],[N.G3,12],[N.C3,14],
+  [N.F3,16],[N.R,18],[N.C3,20],[N.R,22], [N.G3,24],[N.R,26],[N.D3,28],[N.G3,30]
 ];
 
 const bassB = [
-  [N.C3,0],[N.Eb3,2],[N.G3,4],[N.Eb3,6], [N.C3,8],[N.Eb3,10],[N.G3,12],[N.C3,14],
-  [N.Ab2,16],[N.Ab3,18],[N.Ab2,20],[N.Ab3,22],[N.Bb2,24],[N.Bb3,26],[N.Bb2,28],[N.Bb3,30],
-  [N.C3,32],[N.E3,34],[N.G3,36],[N.E3,38],[N.F3,40],[N.A3,42],[N.F3,44],[N.A3,46],
-  [N.G3,48],[N.G2,50],[N.G3,52],[N.G2,54],[N.C3,56],[N.R,58],[N.G2,60],[N.C3,62]
+  [N.Eb3,0],[N.R,2],[N.Bb2,4],[N.R,6],  [N.Eb3,8],[N.R,10],[N.Bb2,12],[N.Eb3,14],
+  [N.F3,16],[N.R,18],[N.C3,20],[N.R,22], [N.G3,24],[N.R,26],[N.G2,28],[N.G3,30]
 ];
 
 let noiseBuffer;
@@ -361,20 +373,20 @@ function tone(freq, start, dur, type, vol, detune) {
   o.frequency.value = freq;
   if (detune) o.detune.value = detune;
   g.gain.setValueAtTime(vol, start);
-  g.gain.setValueAtTime(vol * 0.8, start + dur * 0.6);
+  g.gain.setValueAtTime(vol * 0.85, start + dur * 0.65);
   g.gain.exponentialRampToValueAtTime(0.001, start + dur);
   o.connect(g); g.connect(audioCtx.destination);
   o.start(start); o.stop(start + dur + 0.01);
 }
 
-// Slide tone — pitch bends down for comedy effect
-function slideDown(freq, start, dur, vol) {
+// Bend up — short pitch scoop for cheeky accents
+function bendUp(freq, start, dur, vol) {
   if (!audioCtx || freq === 0) return;
   const o = audioCtx.createOscillator();
   const g = audioCtx.createGain();
-  o.type = 'sawtooth';
-  o.frequency.setValueAtTime(freq, start);
-  o.frequency.exponentialRampToValueAtTime(freq * 0.5, start + dur);
+  o.type = 'square';
+  o.frequency.setValueAtTime(freq * 0.85, start);
+  o.frequency.exponentialRampToValueAtTime(freq, start + dur * 0.2);
   g.gain.setValueAtTime(vol, start);
   g.gain.exponentialRampToValueAtTime(0.001, start + dur);
   o.connect(g); g.connect(audioCtx.destination);
@@ -386,12 +398,12 @@ function kick(start) {
   const o = audioCtx.createOscillator();
   const g = audioCtx.createGain();
   o.type = 'sine';
-  o.frequency.setValueAtTime(180, start);
-  o.frequency.exponentialRampToValueAtTime(35, start + 0.1);
-  g.gain.setValueAtTime(0.3, start);
-  g.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
+  o.frequency.setValueAtTime(160, start);
+  o.frequency.exponentialRampToValueAtTime(38, start + 0.12);
+  g.gain.setValueAtTime(0.28, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
   o.connect(g); g.connect(audioCtx.destination);
-  o.start(start); o.stop(start + 0.13);
+  o.start(start); o.stop(start + 0.15);
 }
 
 function snare(start) {
@@ -399,19 +411,18 @@ function snare(start) {
   const src = audioCtx.createBufferSource();
   src.buffer = noiseBuffer;
   const g = audioCtx.createGain();
-  g.gain.setValueAtTime(0.14, start);
-  g.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
+  g.gain.setValueAtTime(0.12, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + 0.08);
   const f = audioCtx.createBiquadFilter();
-  f.type = 'bandpass'; f.frequency.value = 5000; f.Q.value = 0.8;
+  f.type = 'bandpass'; f.frequency.value = 4500; f.Q.value = 0.6;
   src.connect(f); f.connect(g); g.connect(audioCtx.destination);
-  src.start(start); src.stop(start + 0.09);
-  // Tonal pop
+  src.start(start); src.stop(start + 0.1);
   const o = audioCtx.createOscillator();
   const g2 = audioCtx.createGain();
   o.type = 'triangle';
-  o.frequency.setValueAtTime(250, start);
-  o.frequency.exponentialRampToValueAtTime(100, start + 0.04);
-  g2.gain.setValueAtTime(0.12, start);
+  o.frequency.setValueAtTime(220, start);
+  o.frequency.exponentialRampToValueAtTime(90, start + 0.04);
+  g2.gain.setValueAtTime(0.1, start);
   g2.gain.exponentialRampToValueAtTime(0.001, start + 0.05);
   o.connect(g2); g2.connect(audioCtx.destination);
   o.start(start); o.stop(start + 0.06);
@@ -423,75 +434,73 @@ function hat(start, open) {
   src.buffer = noiseBuffer;
   const g = audioCtx.createGain();
   const dur = open ? 0.1 : 0.03;
-  g.gain.setValueAtTime(open ? 0.06 : 0.035, start);
+  g.gain.setValueAtTime(open ? 0.05 : 0.03, start);
   g.gain.exponentialRampToValueAtTime(0.001, start + dur);
   const f = audioCtx.createBiquadFilter();
-  f.type = 'highpass'; f.frequency.value = open ? 7500 : 10000;
+  f.type = 'highpass'; f.frequency.value = open ? 8000 : 10000;
   src.connect(f); f.connect(g); g.connect(audioCtx.destination);
   src.start(start); src.stop(start + dur + 0.02);
 }
 
-// Comedy honk — short toot for end of phrases
-function honk(start) {
-  if (!audioCtx) return;
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.type = 'sawtooth';
-  o.frequency.setValueAtTime(220, start);
-  o.frequency.setValueAtTime(185, start + 0.06);
-  g.gain.setValueAtTime(0.08, start);
-  g.gain.exponentialRampToValueAtTime(0.001, start + 0.12);
-  o.connect(g); g.connect(audioCtx.destination);
-  o.start(start); o.stop(start + 0.13);
-}
-
 function scheduleLoop(t) {
-  const useB = (loopCount % 4 >= 2); // alternate A/B every 2 loops
-  const mel = useB ? melB : melA;
-  const bas = useB ? bassB : bassA;
-  const ctr = ctrA; // counter melody plays on both
+  // Structure: A, A2, B, A — gives it proper game-music form
+  const section = loopCount % 4;
+  const mel = section === 2 ? melB : section === 1 ? melA2 : melA;
+  const bas = section === 2 ? bassB : bassA;
+  const ctr = section === 2 ? ctrB : ctrA;
+  const arp = section === 2 ? arpB : arpA;
 
-  // Lead — bright square, the main tune
-  for (let i = 0; i < 64; i++) {
-    if (mel[i]) tone(mel[i], t + i * S, S * 0.8, 'square', 0.07);
+  // Lead melody — 50% duty square, the hook
+  for (let i = 0; i < 32; i++) {
+    if (mel[i]) tone(mel[i], t + i * S, S * 0.9, 'square', 0.07);
   }
 
-  // Counter chirps — quieter, detuned, playful
-  for (let i = 0; i < 64; i++) {
-    if (ctr[i]) tone(ctr[i], t + i * S, S * 0.5, 'square', 0.035, 10);
+  // Counter plinks — quiet response notes
+  for (let i = 0; i < 32; i++) {
+    if (ctr[i]) tone(ctr[i], t + i * S, S * 0.45, 'square', 0.03, 7);
   }
 
-  // Bass — fat triangle with octave bounce
+  // Arpeggios — bubbly background texture
+  for (const [freq, beat] of arp) {
+    if (freq) tone(freq, t + beat * S, S * 0.35, 'square', 0.025, -5);
+  }
+
+  // Bass — triangle, solid groove
   for (const [freq, beat] of bas) {
-    if (freq) tone(freq, t + beat * S, S * 1.6, 'triangle', 0.13);
+    if (freq) tone(freq, t + beat * S, S * 1.8, 'triangle', 0.13);
   }
 
-  // Drums — driving but bouncy
-  // Kick on 1, and-of-2, 3, and-of-4 (boom-ba-boom-ba)
-  const kicks = [0, 6, 8, 14, 16, 22, 24, 30, 32, 38, 40, 46, 48, 54, 56, 62];
+  // Drums — classic 4-on-the-floor with funky ghost notes
+  // Kick: beats 1 and 3 (steps 0, 16) plus pickup (step 12, 28)
+  const kicks = [0, 12, 16, 28];
   for (const b of kicks) kick(t + b * S);
 
-  // Snare on 2 and 4 (offbeat snare for comedy timing)
-  const snares = [4, 12, 20, 28, 36, 44, 52, 60];
-  for (const b of snares) snare(t + b * S);
+  // Snare: beats 2 and 4 (steps 8, 24)
+  snare(t + 8 * S);
+  snare(t + 24 * S);
 
-  // Hi-hats — every 16th with open hats for swing
-  for (let i = 0; i < 64; i += 2) {
-    hat(t + i * S, i % 8 === 6);
+  // Hi-hats: 8ths with open hat on the and-of-4
+  for (let i = 0; i < 32; i += 4) {
+    hat(t + i * S, i === 28);
   }
-  // Offbeat closed hats for shuffle feel
-  for (let i = 3; i < 64; i += 8) {
-    hat(t + i * S, false);
+  // Ghost hat on some offbeats for groove
+  hat(t + 6 * S, false);
+  hat(t + 14 * S, false);
+  hat(t + 22 * S, false);
+
+  // Cheeky bend-up accent at the start of part B
+  if (section === 2) {
+    bendUp(N.Eb5, t, S * 2, 0.06);
   }
 
-  // Comedy slide at end of part B
-  if (useB) {
-    slideDown(N.C6, t + 56 * S, S * 6, 0.05);
-  }
-
-  // Honk at loop transition every 4th loop
-  if (loopCount % 4 === 3) {
-    honk(t + 60 * S);
+  // Little fill going into the repeat (end of section 3)
+  if (section === 3) {
+    tone(N.E5, t + 28 * S, S * 0.5, 'square', 0.05);
+    tone(N.G5, t + 29 * S, S * 0.5, 'square', 0.05);
+    tone(N.A5, t + 30 * S, S * 0.5, 'square', 0.05);
+    tone(N.C6, t + 31 * S, S * 0.5, 'square', 0.05);
+    snare(t + 28 * S);
+    snare(t + 30 * S);
   }
 
   loopCount++;
@@ -501,9 +510,9 @@ function musicScheduler() {
   if (!musicPlaying) return;
   while (nextBeat < audioCtx.currentTime + 1.5) {
     scheduleLoop(nextBeat);
-    nextBeat += 64 * S;
+    nextBeat += 32 * S;
   }
-  musicSchedulerId = setTimeout(musicScheduler, 250);
+  musicSchedulerId = setTimeout(musicScheduler, 300);
 }
 
 // ================================================================
